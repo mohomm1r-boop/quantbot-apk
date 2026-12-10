@@ -1,1 +1,1 @@
-# quantbotv6-apk
+# quantbot-apk
