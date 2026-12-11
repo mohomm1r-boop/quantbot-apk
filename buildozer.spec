@@ -1,5 +1,6 @@
 
 [app]
+
 title = QuantBot India
 package.name = quantbotindia
 package.domain = org.quantbot
@@ -14,6 +15,7 @@ orientation = portrait
 fullscreen = 0
 
 android.permissions = INTERNET,WAKE_LOCK,FOREGROUND_SERVICE
+
 android.api = 33
 android.minapi = 24
 android.archs = arm64-v8a
@@ -24,5 +26,6 @@ p4a.bootstrap = webview
 p4a.port = 5000
 
 [buildozer]
+
 log_level = 2
 warn_on_root = 1
