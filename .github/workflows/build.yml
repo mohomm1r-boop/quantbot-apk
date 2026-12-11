@@ -30,7 +30,6 @@ jobs:
         run: |
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
-          echo "PATH=$JAVA_HOME/bin:$PATH"
 
       - name: Install system dependencies
         run: |
@@ -53,12 +52,9 @@ jobs:
         run: |
           set -e
 
-          export JAVA_HOME="$JAVA_HOME"
-          export PATH="$JAVA_HOME/bin:$PATH"
-
           SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK/cmdline-tools"
 
+          mkdir -p "$SDK/cmdline-tools"
           cd "$RUNNER_TEMP"
 
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O android-tools.zip
@@ -69,11 +65,15 @@ jobs:
           mkdir -p "$SDK/cmdline-tools/latest"
           mv android-sdk-temp/cmdline-tools/* "$SDK/cmdline-tools/latest/"
 
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+
           export ANDROID_HOME="$SDK"
           export ANDROID_SDK_ROOT="$SDK"
-          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$JAVA_HOME/bin:$PATH"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/tools/bin:$SDK/platform-tools:$JAVA_HOME/bin:$PATH"
 
           java -version
+          sdkmanager --version
 
           yes | sdkmanager --sdk_root="$SDK" --licenses || true
 
@@ -82,7 +82,10 @@ jobs:
             "platforms;android-33" \
             "build-tools;35.0.0"
 
+          test -x "$SDK/tools/bin/sdkmanager"
           test -x "$SDK/build-tools/35.0.0/aidl"
+
+          echo "Android SDK preparation successful"
 
       - name: Build APK
         run: |
