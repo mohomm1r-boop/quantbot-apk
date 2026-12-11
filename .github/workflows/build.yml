@@ -1,4 +1,5 @@
 
+
 name: Build APK
 
 on:
@@ -37,6 +38,29 @@ jobs:
           source .buildozer-venv/bin/activate
           pip install --upgrade pip setuptools wheel
           pip install "Cython==0.29.33" buildozer
+
+      - name: Prepare Android SDK
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+
+          cd "$RUNNER_TEMP"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O android-tools.zip
+          unzip -q android-tools.zip
+          mkdir -p "$SDK/cmdline-tools/latest"
+          cp -r cmdline-tools/* "$SDK/cmdline-tools/latest/"
+
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;35.0.0"
+
+          test -x "$SDK/build-tools/35.0.0/aidl"
 
       - name: Build APK
         run: |
