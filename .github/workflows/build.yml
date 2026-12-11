@@ -1,5 +1,4 @@
 
-
 name: Build APK
 
 on:
@@ -25,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip \
+            git zip unzip wget \
             openjdk-17-jdk \
             autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
@@ -41,21 +40,28 @@ jobs:
 
       - name: Prepare Android SDK
         run: |
+          set -e
+
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/cmdline-tools"
 
           cd "$RUNNER_TEMP"
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O android-tools.zip
-          unzip -q android-tools.zip
+
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O android-tools.zip
+
+          mkdir -p android-sdk-temp
+          unzip -q android-tools.zip -d android-sdk-temp
+
           mkdir -p "$SDK/cmdline-tools/latest"
-          cp -r cmdline-tools/* "$SDK/cmdline-tools/latest/"
+          mv android-sdk-temp/cmdline-tools/* "$SDK/cmdline-tools/latest/"
 
-          mkdir -p "$SDK/tools/bin"
-          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
 
-          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+          yes | sdkmanager --sdk_root="$SDK" --licenses || true
 
-          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+          sdkmanager --sdk_root="$SDK" \
             "platform-tools" \
             "platforms;android-33" \
             "build-tools;35.0.0"
